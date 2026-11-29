@@ -599,7 +599,7 @@ def seed_database(cursor, is_mysql=False):
         dummy_sale_date = (today - datetime.timedelta(days=360)).strftime('%Y-%m-%d 10:00:00')
         cursor.execute(f"""
             INSERT INTO SALE (invoice_number, customer_id, user_id, sale_date, subtotal, cgst_amount, sgst_amount, tax_amount, discount_amount, grand_total, payment_method, payment_status, amount_paid, balance_due, notes)
-            VALUES ('INV-2025-ARCH01', 1, 1, {p}, 450000.0, 40500.0, 40500.0, 81000.0, 0.0, 531000.0, 'UPI', 'Paid', 531000.0, 0.0, 'Historical warranty seed cohort')
+            VALUES ('INV-2025-ARCH01', 1, 1, {p}, 479994.0, 43199.46, 43199.46, 86398.92, 0.0, 566392.92, 'UPI', 'Paid', 566392.92, 0.0, 'Historical warranty seed cohort')
         """, (dummy_sale_date,))
         arch_sale_id = cursor.lastrowid
 

@@ -113,7 +113,7 @@
     <div class="card-header bg-danger bg-opacity-10 text-danger d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2 fw-bold">
             <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-            <span>Action Required: {{ low_stock_count }} Product(s) Below Reorder Level</span>
+            <span>Action Required: {{ low_stock_count }} Product(s) At or Below Reorder Level</span>
         </div>
         <a href="{{ url_for('inventory', filter='low') }}" class="btn btn-outline-danger btn-sm rounded-pill">
             View All Stock <i class="bi bi-arrow-right"></i>
@@ -192,7 +192,8 @@
                     <p class="text-muted small">Current Stock: <strong>{{ item.stock_quantity }}</strong> | Reorder Alert Level: <strong>{{ item.reorder_level }}</strong></p>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Quantity to Add (Units) *</label>
-                        <input type="number" name="quantity" class="form-control" min="1" value="10" required>
+                        <input type="number" name="quantity" class="form-control" min="1" max="1000" value="10" required>
+                        <div class="form-text text-muted">Maximum restock is 1000.</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Supplier Batch / Notes</label>

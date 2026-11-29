@@ -1577,6 +1577,10 @@ def inventory_adjust():
               else 'Please enter a valid stock count (0 or more).', 'warning')
         return redirect(request.referrer if is_safe_redirect(request.referrer) else url_for('inventory'))
 
+    if quantity > 1000:
+        flash('Quantity cannot exceed 1000.', 'warning')
+        return redirect(request.referrer if is_safe_redirect(request.referrer) else url_for('inventory'))
+
     if adj_type not in ('add', 'deduct', 'set'):
         flash('Invalid adjustment type.', 'danger')
         return redirect(request.referrer if is_safe_redirect(request.referrer) else url_for('inventory'))
@@ -3379,6 +3383,7 @@ def delivery_staff_create():
 
 @app.route('/reports')
 @login_required
+@roles_required('Admin', 'Manager', 'Shop Owner')
 def reports():
     tab = request.args.get('tab', 'sales')
     today = get_app_today()
@@ -3509,6 +3514,8 @@ def reports():
                            active_tab=tab,
                            summary=summary,
                            cogs=cogs,
+                           total_cogs=cogs,
+                           total_orders=summary['total_orders'] if summary else 0,
                            gross_profit=gross_profit,
                            profit_margin=profit_margin,
                            aov=aov,
@@ -3539,6 +3546,7 @@ def reports():
 
 @app.route('/reports/profit-loss')
 @login_required
+@roles_required('Admin', 'Manager', 'Shop Owner')
 def reports_profit_loss():
     today = get_app_today()
 
@@ -3635,6 +3643,7 @@ def reports_profit_loss():
 
 @app.route('/expenses')
 @login_required
+@roles_required('Admin', 'Manager', 'Shop Owner')
 def expenses():
     today = get_app_today()
     expenses_list = db.query("SELECT * FROM EXPENSE ORDER BY expense_date DESC, expense_id DESC")
@@ -3741,6 +3750,7 @@ _GST_TAXABLE = "COALESCE(SUM(subtotal - COALESCE(discount_amount, 0) - COALESCE(
 
 @app.route('/reports/gst')
 @login_required
+@roles_required('Admin', 'Manager', 'Shop Owner')
 def reports_gst():
     """Monthly GST breakdown: Taxable value, CGST, SGST, Total Tax (refunded invoices excluded)."""
     month = db.month_expr('sale_date')
@@ -3777,6 +3787,7 @@ def reports_gst():
 
 @app.route('/reports/gst/export.csv')
 @login_required
+@roles_required('Admin', 'Manager', 'Shop Owner')
 def reports_gst_csv():
     month = db.month_expr('sale_date')
     gst_data = db.query(f"""
@@ -3850,6 +3861,7 @@ def compute_closing_totals(date_str):
 
 @app.route('/reports/daily-closing', methods=['GET', 'POST'])
 @login_required
+@roles_required('Admin', 'Manager', 'Shop Owner')
 def daily_closing():
     today = get_app_today()
     selected_date = request.args.get('date') or today.strftime('%Y-%m-%d')
@@ -4402,6 +4414,8 @@ def user_delete(user_id):
 # ==========================================================
 
 if __name__ == '__main__':
+    import daily_backup
+    daily_backup.start_daily_backup_scheduler()
     port = int(os.environ.get('PORT', 5000))
     print(f"Starting Electrodesk Enterprise System on http://127.0.0.1:{port}")
     app.run(host=config.HOST, port=port, debug=config.DEBUG)
